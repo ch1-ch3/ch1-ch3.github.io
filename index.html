@@ -32,6 +32,7 @@ b{color:var(--lino)} .tarjeta.lino b{color:var(--tinta)}
 .fila{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .fila .ic{width:24px;height:24px;color:var(--mostaza);flex:none}
 footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
+.pronto{display:inline-block;margin:16px 0 0;padding:6px 14px;border-radius:999px;background:var(--cafe);color:var(--lino);font-weight:700;font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -49,14 +50,16 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
   <p style="margin:8px 0 0;font-size:15px">¿No tenés la app? Bajala acá abajo y volvé a tocar el link.</p>
 </section>
 
-<section class="tarjeta">
+<section class="tarjeta" id="bajar">
   <h2>Bajar la app</h2>
-  <p>Por ahora es solo para Android y se instala desde un archivo. Pedíselo a quien te invitó.</p>
-  <ol>
-    <li>Abrí el archivo <b>Alarma2.apk</b> en tu celular.</li>
+  <p>Por ahora es solo para Android.</p>
+  <a class="boton" href="/Alarma2.apk" download><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"/></svg>Bajar la app para Android</a>
+  <ol style="margin-top:14px">
+    <li>Abrí el archivo que se bajó (<b>Alarma2.apk</b>).</li>
     <li>Si te pregunta, dejá que se instalen apps de ese origen.</li>
     <li>Abrí Alarma2 y entrá con tu cuenta de Google.</li>
   </ol>
+  <p class="pronto">Muy pronto en Google Play</p>
 </section>
 
 <section class="tarjeta" id="borrar">
@@ -74,7 +77,7 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
   var de=(new URLSearchParams(location.search).get('de')||'').trim().replace(/^@/,'').toLowerCase();
   if(!/^[a-z0-9_.]{3,20}$/.test(de)) return;
   document.getElementById('quien').textContent='@'+de;
-  document.getElementById('abrir').href='intent://ch1-ch3.github.io/sumar/?de='+encodeURIComponent(de)+'#Intent;scheme=https;package=com.alarma2.app;end';
+  document.getElementById('abrir').href='intent://ch1-ch3.github.io/sumar/?de='+encodeURIComponent(de)+'#Intent;scheme=https;package=com.alarma2.app;S.browser_fallback_url='+encodeURIComponent(location.origin+'/?de='+de+'#bajar')+';end';
   document.getElementById('invitacion').hidden=false;
 })();
 </script>
