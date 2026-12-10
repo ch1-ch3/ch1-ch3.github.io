@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.alarma2.app",
+    "sha256_cert_fingerprints": ["05:3B:33:A1:9A:52:35:29:8C:38:9E:A6:E5:34:96:E0:0D:64:5A:38:92:7D:F4:B8:1F:ED:44:77:7F:9E:1E:8D"]
+  }
+}]
