@@ -53,7 +53,7 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
 <section class="tarjeta" id="bajar">
   <h2>Bajar la app</h2>
   <p>Por ahora es solo para Android.</p>
-  <a class="boton" href="/Alarma2.apk" download><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"/></svg>Bajar la app para Android</a>
+  <a class="boton" id="bajar-apk" href="/Alarma2.apk" download><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"/></svg>Bajar la app para Android</a>
   <ol style="margin-top:14px">
     <li>Abrí el archivo que se bajó (<b>Alarma2.apk</b>).</li>
     <li>Si te pregunta, dejá que se instalen apps de ese origen.</li>
@@ -80,6 +80,14 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
   document.getElementById('abrir').href='intent://ch1-ch3.github.io/sumar/?de='+encodeURIComponent(de)+'#Intent;scheme=https;package=com.alarma2.app;S.browser_fallback_url='+encodeURIComponent(location.origin+'/?de='+de+'#bajar')+';end';
   document.getElementById('invitacion').hidden=false;
 })();
+</script>
+<script data-goatcounter="https://alarma2.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.getElementById('bajar-apk').addEventListener('click',function(){
+  if(window.goatcounter&&window.goatcounter.count){
+    window.goatcounter.count({event:true,path:'descarga_apk',title:'Descarga de la APK'});
+  }
+});
 </script>
 </body>
 </html>
