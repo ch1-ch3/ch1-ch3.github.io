@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.alarma2.app",
-    "sha256_cert_fingerprints": ["05:3B:33:A1:9A:52:35:29:8C:38:9E:A6:E5:34:96:E0:0D:64:5A:38:92:7D:F4:B8:1F:ED:44:77:7F:9E:1E:8D"]
+    "sha256_cert_fingerprints": [
+      "05:3B:33:A1:9A:52:35:29:8C:38:9E:A6:E5:34:96:E0:0D:64:5A:38:92:7D:F4:B8:1F:ED:44:77:7F:9E:1E:8D",
+      "B1:E4:F8:74:1C:9C:90:57:CB:44:1A:8B:5B:8D:65:11:E2:2C:7F:41:2F:DD:5A:11:C2:00:A9:33:5D:B9:29:D6"
+    ]
   }
 }]
