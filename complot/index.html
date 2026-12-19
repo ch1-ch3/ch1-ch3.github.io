@@ -7,6 +7,13 @@
 <meta name="robots" content="noindex">
 <title>Alarma2 · Cómplices</title>
 <meta name="description" content="Elegí en secreto con qué se despiertan tus amigos.">
+<link rel="manifest" href="/complot/manifest.json">
+<link rel="apple-touch-icon" href="/complot/icono-180.png">
+<link rel="icon" href="/complot/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alarma2">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:Epilogue;src:url(/fonts/epilogue.ttf);font-weight:100 900}
 @font-face{font-family:Jakarta;src:url(/fonts/jakarta.ttf);font-weight:200 800}
@@ -93,6 +100,14 @@ details.que summary::-webkit-details-marker{display:none}
 footer{color:var(--suave);font-size:13px;text-align:center;margin-top:26px}
 footer a,footer button{color:var(--suave)}
 [hidden]{display:none!important}
+.pasos{list-style:none;padding:0;margin:6px 0 4px;counter-reset:p}
+.pasos li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--borde);color:var(--lino);font-weight:600}
+.pasos li:last-child{border-bottom:0}
+.pasos .num{width:40px;height:40px;border-radius:50%;background:var(--mostaza);color:var(--tinta);display:grid;place-items:center;flex:none}
+.campana{display:grid;place-items:center;width:84px;height:88px;margin:4px auto 10px;border-radius:999px;background:var(--mostaza);box-shadow:0 6px 0 var(--mostaza-s);color:var(--tinta)}
+.campana .ic{width:44px;height:44px}
+.aviso-chico{display:flex;align-items:center;gap:10px;width:100%;background:var(--cafe);color:var(--lino);border:0;border-radius:22px;padding:12px 16px;margin-bottom:14px;font:700 15px Jakarta,sans-serif;text-align:left;cursor:pointer}
+.aviso-chico .ic{color:var(--mostaza)} .aviso-chico span{flex:1}
 </style>
 </head>
 <body>
@@ -102,7 +117,7 @@ footer a,footer button{color:var(--suave)}
   <div><h1>ALARMA2</h1><p class="sub">Versión cómplice</p></div>
 </header>
 <div id="app"><p class="vacio">Cargando…</p></div>
-<footer><a href="/privacidad.html">Privacidad</a> · <a href="/condiciones.html">Condiciones</a><span id="pie-salir" hidden> · <button class="link" id="salir" style="padding:0;font-weight:500">Salir</button></span></footer>
+<footer><a href="/privacidad.html">Privacidad</a> · <a href="/condiciones.html">Condiciones</a><span id="pie-avisos" hidden> · <button class="link" id="apagar-avisos" style="padding:0;font-weight:500">Apagar avisos</button></span><span id="pie-salir" hidden> · <button class="link" id="salir" style="padding:0;font-weight:500">Salir</button></span></footer>
 </main>
 <script>
 "use strict";
@@ -129,6 +144,9 @@ var I = {
   mano: '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>',
   no: '<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>',
   info: '<path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>',
+  campana: '<path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>',
+  compartir: '<path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/>',
+  sumar: '<path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>',
   persona: '<path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>'
 };
 function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
@@ -209,6 +227,9 @@ async function rest(metodo, ruta, cuerpo, extra) {
 // ---------- Invitación (?de=@ID) ----------
 var deRaw = (new URLSearchParams(location.search).get("de") || "").trim().replace(/^@/, "").toLowerCase();
 if (/^[a-z0-9_.]{3,20}$/.test(deRaw)) sessionStorage.setItem("a2_de", deRaw);
+// F32: ?c=<dueño>.<alarma> viene de tocar un aviso: abre ese complot.
+var cRaw = new URLSearchParams(location.search).get("c") || "";
+if (/^[0-9a-f-]{36}\.-?[0-9]{1,19}$/.test(cRaw)) sessionStorage.setItem("a2_c", cRaw);
 if (location.search) history.replaceState(null, "", location.pathname);
 function invitacion() { return sessionStorage.getItem("a2_de"); }
 
@@ -385,7 +406,7 @@ async function dibujarLista() {
   var amigos = am.filter(function (x) { return x.aceptada; });
   var recibidas = am.filter(function (x) { return !x.aceptada && !x.mia; });
   var mandadas = am.filter(function (x) { return !x.aceptada && x.mia; });
-  var h = "";
+  var h = botonAvisos();
   if (recibidas.length) {
     h += '<h3>Te quieren sumar</h3>';
     recibidas.forEach(function (x) {
@@ -407,6 +428,7 @@ async function dibujarLista() {
   if (mandadas.length) h += '<p style="margin-top:16px;font-size:14px">Esperando que te acepten: ' + mandadas.map(function (x) { return '<b>@' + esc(x.otro.usuario) + '</b>'; }).join(", ") + '</p>';
   if (amigos.length) h += '<h3>Tus cómplices</h3><div class="chips" style="margin-top:0">' + amigos.map(function (x) { return '<span class="amigo"><span class="ava chica">' + esc(inicial(x.otro)) + '</span>' + esc(x.otro.nombre) + '</span>'; }).join("") + '</div>';
   $("lista").innerHTML = h;
+  if ($("b-avisos")) $("b-avisos").onclick = hojaAvisos;
   $("lista").querySelectorAll("[data-i]").forEach(function (b) { b.onclick = function () { pantallaDetalle(al[+b.dataset.i]); }; });
   $("lista").querySelectorAll("[data-aceptar]").forEach(function (b) { b.onclick = async function () {
     b.disabled = true; try { await rest("POST", "rpc/aceptar_amistad", { otro: b.dataset.aceptar }); toast("Listo: son cómplices"); } catch (e) { toast("No se pudo aceptar.", true); } dibujarLista(); }; });
@@ -792,8 +814,117 @@ async function grabadora(alTic, alMaximo) {
   };
 }
 
+// ---------- Avisos al navegador (F32) ----------
+// Firebase da el "código" de este navegador (con la clave pública web); el servicio lo guarda a nombre de
+// quien entró (guardar_navegador) y le manda los mismos avisos que a la app. Los muestra complot/sw.js.
+// En iPhone solo anda con la página agregada a inicio (iOS 16.4 o más). Sin avisos, la página anda igual.
+var FB = { apiKey: "AIzaSyDwHbG0fSpfL5E4KbpBQs3tNrAa7cWSc7I", authDomain: "alarma2-3ce9f.firebaseapp.com", projectId: "alarma2-3ce9f",
+  storageBucket: "alarma2-3ce9f.firebasestorage.app", messagingSenderId: "293961595184", appId: "1:293961595184:web:2484e7c02d320fa74ef0f5" };
+var VAPID = "BNHI8l9bEFg4BnsFdgVl0CbSF3vGE7ZRWhUNqlRvjBXjvmpg90FFYghdJ1Pub9MQ9Ke0UyKfS2h3aeVqOmkU5tA";
+var FBJS = "https://www.gstatic.com/firebasejs/10.12.2/";
+function esIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+function enInicio() { return navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+function pushAnda() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+function avisosGuardados() { try { var a = JSON.parse(localStorage.getItem("a2_avisos") || "null"); return a && ses && a.uid === ses.uid ? a : null; } catch (e) { return null; } }
+function avisosActivos() { return !!avisosGuardados() && pushAnda() && Notification.permission === "granted"; }
+// Qué le falta a este navegador: "inicio" (iPhone sin agregar), "viejo", "bloqueado", "listo" o "activos".
+function estadoAvisos() {
+  if (esIOS() && !enInicio()) return "inicio";
+  if (!pushAnda()) return "viejo";
+  if (Notification.permission === "denied") return "bloqueado";
+  return avisosActivos() ? "activos" : "listo";
+}
+async function codigoNavegador() {
+  var reg = await navigator.serviceWorker.register("/complot/sw.js", { scope: "/complot/" });
+  await navigator.serviceWorker.ready;
+  var A = await import(FBJS + "firebase-app.js"), M = await import(FBJS + "firebase-messaging.js");
+  if (!(await M.isSupported())) throw new Error("sin_soporte");
+  var fb = A.getApps().length ? A.getApp() : A.initializeApp(FB);
+  return M.getToken(M.getMessaging(fb), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+}
+async function anotarNavegador() {
+  var t = await codigoNavegador();
+  if (!t) throw new Error("sin_codigo");
+  await rest("POST", "rpc/guardar_navegador", { p_token: t });
+  localStorage.setItem("a2_avisos", JSON.stringify({ uid: ses.uid, token: t }));
+}
+async function activarAvisos(boton) {
+  if (boton) boton.disabled = true;
+  try {
+    var permiso = await Notification.requestPermission();   // primero, dentro del toque (iPhone lo pide)
+    if (permiso !== "granted") { toast(permiso === "denied" ? "Quedaron bloqueados. Se activan en Ajustes." : "Sin permiso no te podemos avisar.", true); cerrarHoja(); pieAvisos(); return; }
+    await anotarNavegador();
+    cerrarHoja(); toast("Listo: te avisamos cuando alguien ponga alarma"); pieAvisos(); dibujarLista();
+  } catch (e) {
+    if (boton) boton.disabled = false;
+    toast("No se pudieron activar. Probá de nuevo.", true);
+  }
+}
+async function apagarAvisos() {
+  var a = avisosGuardados(); localStorage.removeItem("a2_avisos");
+  if (a) { try { await rest("POST", "rpc/olvidar_navegador", { p_token: a.token }); } catch (e) {} }
+  pieAvisos();
+}
+// Al entrar: si ya los había activado esta cuenta, se vuelve a anotar el código (Firebase puede cambiarlo).
+async function refrescarAvisos() {
+  if (!avisosActivos()) return;
+  try { await anotarNavegador(); } catch (e) {}
+}
+function pieAvisos() { $("pie-avisos").hidden = !(ses && avisosActivos()); }
+function hojaAvisos() {
+  var est = estadoAvisos(); if (est === "activos") return;
+  hoja("Que te avise", function (h) {
+    var cuerpo = '<div class="campana">' + ic("campana") + '</div>';
+    if (est === "inicio") {
+      cuerpo += '<p class="centro" style="color:var(--lino)">Apenas un amigo pone una alarma, te llega el aviso para elegirle el sonido.</p>' +
+        '<ol class="pasos"><li><span class="num">' + ic("compartir") + '</span>Tocá Compartir</li>' +
+        '<li><span class="num">' + ic("sumar") + '</span>Elegí “Agregar a inicio”</li>' +
+        '<li><span class="num">' + ic("campana") + '</span>Abrila desde ahí y activá los avisos</li></ol>' +
+        '<button class="boton" id="b-av-ok">Entendido</button>';
+    } else if (est === "listo") {
+      cuerpo += '<p class="centro" style="color:var(--lino)">Apenas un amigo pone una alarma, te llega el aviso para elegirle el sonido.</p>' +
+        '<button class="boton" id="b-av-si">' + ic("campana") + 'Activar avisos</button>';
+    } else if (est === "bloqueado") {
+      cuerpo += '<p class="centro" style="color:var(--lino)">Los avisos están bloqueados.</p><p class="centro">Activalos en Ajustes → Notificaciones → Alarma2.</p>' +
+        '<button class="boton" id="b-av-ok">Entendido</button>';
+    } else {
+      cuerpo += '<p class="centro" style="color:var(--lino)">Este navegador no recibe avisos.</p><p class="centro">En iPhone hace falta iOS 16.4 o más. Mientras, entrá a mirar de vez en cuando.</p>' +
+        '<button class="boton" id="b-av-ok">Entendido</button>';
+    }
+    h.insertAdjacentHTML("beforeend", cuerpo + (est === "listo" ? '<button class="boton suave" id="b-av-no">Ahora no</button>' : ''));
+    if ($("b-av-si")) $("b-av-si").onclick = function () { activarAvisos(this); };
+    if ($("b-av-ok")) $("b-av-ok").onclick = cerrarHoja;
+    if ($("b-av-no")) $("b-av-no").onclick = cerrarHoja;
+  }, function () { sessionStorage.setItem("a2_avisos_visto", "1"); });
+}
+// Botón chico arriba de la lista mientras no estén activos (si los bloqueó o no se puede, no insiste).
+function botonAvisos() {
+  var est = ses ? estadoAvisos() : "activos";
+  if (est !== "inicio" && est !== "listo") return "";
+  return '<button class="aviso-chico" id="b-avisos">' + ic("campana") + '<span>' + (est === "inicio" ? "Agregala a inicio y te avisamos" : "Activá los avisos") + '</span>' + ic("ir") + '</button>';
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) {
+  var u = e.data && e.data.abrir; if (typeof u !== "string") return;
+  try { var x = new URL(u, location.href); if (x.origin === location.origin && x.pathname.indexOf("/complot/") === 0) location.href = x.href; } catch (z) {}
+});
+// Abre el complot del aviso tocado (si sigue abierto).
+async function abrirDelAviso() {
+  var c = sessionStorage.getItem("a2_c"); if (!c) return false;
+  sessionStorage.removeItem("a2_c");
+  var partes = c.split("."), dueno = partes[0], local = partes[1];
+  try {
+    var al = await alarmasDeAmigos();
+    var x = al.find(function (o) { return o.dueno.id === dueno && String(o.local) === local; });
+    if (x) { $("pie-salir").hidden = false; pantallaDetalle(x); return true; }
+    toast("Ese complot ya cerró");
+  } catch (e) {}
+  return false;
+}
+$("apagar-avisos").onclick = function () { apagarAvisos(); toast("Avisos apagados"); dibujarLista(); };
+
 // ---------- Arranque ----------
 $("salir").onclick = async function () {
+  await apagarAvisos();   // F32: este navegador deja de recibir los avisos de esta cuenta
   try { await pedido("POST", "/auth/v1/logout?scope=local", {}); } catch (e) {}
   olvidarSesion(); yo = null; condicionesOk = false; pararTimers();
   if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
@@ -807,7 +938,13 @@ async function arrancar() {
   catch (e) { if (e.codigo !== 401) app.innerHTML = '<p class="vacio">No se pudo cargar. Revisá la conexión.</p><button class="boton suave" onclick="arrancar()">Probar de nuevo</button>'; return; }
   if (!yo) { pantallaElegirId(); return; }
   await seguirInvitacion();
-  app.innerHTML = ""; pantallaLista();
+  app.innerHTML = "";
+  refrescarAvisos(); pieAvisos();
+  if (await abrirDelAviso()) return;
+  await pantallaLista();
+  // F32: al sumarse y en cada entrada, mientras no tenga los avisos, se los ofrece (una vez por visita).
+  var est = estadoAvisos();
+  if ((est === "inicio" || est === "listo") && !sessionStorage.getItem("a2_avisos_visto") && !hojaAbierta && $("lista")) hojaAvisos();
 }
 document.addEventListener("visibilitychange", function () { if (!document.hidden && actual && $("det")) cargarDetalle(); });
 arrancar();
