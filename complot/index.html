@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15291D">
+<meta name="robots" content="noindex">
+<title>Alarma2 · Cómplices</title>
+<meta name="description" content="Elegí en secreto con qué se despiertan tus amigos.">
+<style>
+@font-face{font-family:Epilogue;src:url(/fonts/epilogue.ttf);font-weight:100 900}
+@font-face{font-family:Jakarta;src:url(/fonts/jakarta.ttf);font-weight:200 800}
+:root{--fondo:#15291D;--alto:#1F3A29;--borde:#2E4D38;--mostaza:#F4B731;--mostaza-s:#B07D12;--cafe:#4A2C1C;--cafe-s:#2A170D;--lino:#F4EFE6;--tinta:#23160E;--tinta-s:#5C4A3D;--suave:#BAC8B3;--ok:#1E6B3A;--ok-f:#D3EBD5;--picante:#B23A0E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--lino);font:500 16px/1.45 Jakarta,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:22px 18px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:46px;height:50px;border-radius:16px;background:var(--mostaza);box-shadow:0 4px 0 var(--mostaza-s);display:grid;place-items:center;color:var(--tinta);flex:none}
+.logo svg{width:26px;height:26px}
+h1{font:800 22px Epilogue,sans-serif;letter-spacing:.06em;color:var(--mostaza);margin:0}
+.sub{color:var(--suave);font-size:14px;margin:0}
+h2{font:700 23px/1.2 Epilogue,sans-serif;margin:0 0 8px}
+h3{font:700 19px/1.2 Epilogue,sans-serif;margin:22px 0 10px;color:var(--mostaza)}
+p{margin:0 0 12px;color:var(--suave)}
+b{color:var(--lino)}
+.tarjeta{background:var(--alto);border:2px solid var(--borde);border-radius:28px;padding:18px;margin-bottom:14px}
+.tarjeta.lino{background:var(--lino);color:var(--tinta);border:0;box-shadow:0 6px 0 var(--cafe)}
+.tarjeta.lino p{color:var(--tinta-s)} .tarjeta.lino b{color:var(--tinta)}
+.ic{width:22px;height:22px;flex:none;fill:currentColor}
+.boton{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:58px;border:0;border-radius:999px;background:var(--mostaza);color:var(--tinta);box-shadow:0 6px 0 var(--mostaza-s);font:700 16px Jakarta,sans-serif;text-transform:uppercase;text-decoration:none;margin:14px 0 8px;cursor:pointer;padding:0 18px}
+.boton:active{transform:translateY(4px);box-shadow:0 2px 0 var(--mostaza-s)}
+.boton.cafe{background:var(--cafe);color:var(--lino);box-shadow:0 6px 0 var(--cafe-s)}
+.boton.cafe:active{box-shadow:0 2px 0 var(--cafe-s)}
+.boton.suave{background:transparent;color:var(--lino);border:2px solid var(--borde);box-shadow:none;text-transform:none;min-height:50px}
+.boton[disabled]{opacity:.55;pointer-events:none}
+.par{display:flex;gap:10px}.par .boton{flex:1;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font:700 13px Jakarta,sans-serif;white-space:nowrap}
+.chip .ic{width:16px;height:16px}
+.chip.cafe{background:var(--cafe);color:var(--lino)} .chip.mostaza{background:var(--mostaza);color:var(--tinta)} .chip.ok{background:var(--ok-f);color:var(--ok)} .chip.borde{border:2px solid var(--borde);color:var(--suave)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alarma{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.alarma .hora{font:800 44px/1 Epilogue,sans-serif;color:var(--lino);margin:4px 0 2px}
+.quien{color:var(--mostaza);font-weight:700}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--cafe);color:var(--mostaza);display:grid;place-items:center;font:800 19px Epilogue,sans-serif;flex:none;text-transform:uppercase}
+.ava.chica{width:26px;height:26px;font-size:13px}
+.cabeza{display:flex;align-items:center;gap:12px}
+.cabeza .txt{flex:1;min-width:0;line-height:1.25}
+.cabeza .id{color:var(--suave);font-size:14px}
+.cabeza .ir{color:var(--suave)}
+.amigo{display:inline-flex;align-items:center;gap:8px;background:var(--alto);border:2px solid var(--borde);border-radius:999px;padding:3px 12px 3px 3px;font-weight:700;font-size:14px;color:var(--lino)}
+.prop{display:flex;gap:12px;align-items:center}
+.play{width:62px;height:66px;border:0;border-radius:999px;background:var(--mostaza);box-shadow:0 4px 0 var(--mostaza-s);color:var(--tinta);display:grid;place-items:center;cursor:pointer;flex:none;padding:0 0 4px}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mostaza-s)}
+.play .ic{width:30px;height:30px}
+.play.chico{width:46px;height:50px}.play.chico .ic{width:24px;height:24px}
+.prop .der{flex:1;min-width:0}
+.prop .nombre{font-weight:700;font-size:17px;color:var(--lino);overflow-wrap:anywhere}
+.votos{font-size:13px;color:var(--suave);text-align:center;margin-top:6px}
+.tarjeta.gana{border-color:var(--mostaza)}
+.link{background:none;border:0;color:var(--suave);font:700 14px Jakarta,sans-serif;text-decoration:underline;padding:8px 4px;cursor:pointer}
+.votar{border:2px solid var(--mostaza);background:transparent;color:var(--mostaza);border-radius:999px;font:700 14px Jakarta,sans-serif;padding:7px 16px;cursor:pointer;margin-top:10px;display:inline-flex;gap:6px;align-items:center}
+.votar .ic{width:18px;height:18px}
+.cartel{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0;text-align:center}
+.cartel.lino{background:var(--lino);color:var(--tinta)} .cartel.cafe{background:var(--cafe);color:var(--lino)}
+.volver{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--suave);font:700 15px Jakarta,sans-serif;padding:6px 0;margin-bottom:8px;cursor:pointer}
+input[type=text]{width:100%;min-height:54px;border-radius:18px;border:2px solid var(--borde);background:var(--fondo);color:var(--lino);font:600 17px Jakarta,sans-serif;padding:0 16px;margin:6px 0 4px}
+input[type=text]:focus{outline:none;border-color:var(--mostaza)}
+label{font-weight:700;font-size:14px;color:var(--suave)}
+.error{color:#FFB59A;font-weight:700;font-size:14px;min-height:20px;margin:4px 0}
+details.que{background:var(--alto);border:2px solid var(--borde);border-radius:22px;padding:12px 16px;margin-bottom:14px}
+details.que summary{cursor:pointer;font-weight:700;color:var(--lino);list-style:none;display:flex;align-items:center;gap:8px}
+details.que summary::-webkit-details-marker{display:none}
+.si,.no{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:var(--lino);font-size:15px}
+.si .ic{color:var(--mostaza)} .no .ic{color:#FFB59A}
+.frase{border-left:4px solid var(--mostaza);padding:4px 0 4px 12px;margin:12px 0 2px;color:var(--lino);font-style:italic;font-size:15px}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--borde)}
+.fila:last-child{border-bottom:0}
+.fila .n{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.megafono{border:0;background:var(--cafe);color:var(--lino);border-radius:999px;width:46px;height:46px;display:grid;place-items:center;cursor:pointer;flex:none}
+.megafono .ic{width:22px;height:22px}
+.velo{position:fixed;inset:0;background:rgba(8,18,12,.72);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.hoja{background:var(--alto);border:2px solid var(--borde);border-bottom:0;border-radius:28px 28px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.hoja h2{margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--lino);color:var(--tinta);border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--cafe);z-index:20;max-width:92vw;text-align:center}
+.toast.mal{background:var(--picante);color:var(--lino);box-shadow:0 4px 0 var(--cafe-s)}
+.grabar{width:120px;height:126px;border-radius:999px;border:0;background:var(--mostaza);box-shadow:0 6px 0 var(--mostaza-s);display:grid;place-items:center;margin:12px auto;cursor:pointer;color:var(--tinta);padding:0 0 6px}
+.grabar .ic{width:54px;height:54px}
+.grabar.vivo{background:var(--picante);color:var(--lino);box-shadow:0 6px 0 var(--cafe-s)}
+.reloj{font:800 34px Epilogue,sans-serif;text-align:center;color:var(--lino)}
+.centro{text-align:center}
+.vacio{color:var(--suave);text-align:center;padding:18px 6px}
+#gbtn{display:flex;justify-content:center;min-height:48px;margin:16px 0 6px}
+footer{color:var(--suave);font-size:13px;text-align:center;margin-top:26px}
+footer a,footer button{color:var(--suave)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M520-456v-144q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600v159q0 8 3 15.5t9 13.5l112 112q11 11 28 11t28-11q11-11 11-28t-11-28L520-456ZM480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-800q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80ZM82-668q-11-11-11-28t11-28l114-114q11-11 28-11t28 11q11 11 11 28t-11 28L138-668q-11 11-28 11t-28-11Zm796 0q-11 11-28 11t-28-11L708-782q-11-11-11-28t11-28q11-11 28-11t28 11l114 114q11 11 11 28t-11 28Z"/></svg></div>
+  <div><h1>ALARMA2</h1><p class="sub">Versión cómplice</p></div>
+</header>
+<div id="app"><p class="vacio">Cargando…</p></div>
+<footer><a href="/privacidad.html">Privacidad</a> · <a href="/condiciones.html">Condiciones</a><span id="pie-salir" hidden> · <button class="link" id="salir" style="padding:0;font-weight:500">Salir</button></span></footer>
+</main>
+<script>
+"use strict";
+// Alarma2, versión cómplice (F31, D82). Usa el mismo servicio y las mismas reglas que la app:
+// la clave de acá es la pública (la misma que va dentro de la app); lo que cada uno puede ver o
+// hacer lo deciden las reglas del servicio, no esta página.
+var SB = "https://rfyrrgfofqauygvgjumq.supabase.co";
+var CLAVE = "sb_publishable_RCLH_S_erX8S_HCRqOrXfQ_2pdVYgjb";
+var GOOGLE = "803783634555-2gq3suaii75l33lqucg59o2mrdci9o5o.apps.googleusercontent.com";
+var SR = 22050, MAX_MS = 30000, LARGO_MENSAJE = 60;
+
+var I = {
+  play: '<path d="M8 5v14l11-7z"/>',
+  stop: '<path d="M6 6h12v12H6z"/>',
+  mic: '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>',
+  buscar: '<path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>',
+  megafono: '<path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/>',
+  check: '<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>',
+  estrella: '<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+  candado: '<path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>',
+  reloj: '<path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z"/>',
+  volver: '<path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>',
+  ir: '<path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/>',
+  mano: '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>',
+  no: '<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>',
+  info: '<path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>',
+  persona: '<path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>'
+};
+function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
+function inicial(p) { var t = String((p && (p.nombre || p.usuario)) || "?").trim(); return Array.from(t)[0] || "?"; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var $ = function (id) { return document.getElementById(id); };
+var app = $("app");
+
+// ---------- Avisos cortitos ----------
+var tToast;
+function toast(t, mal) {
+  var v = document.querySelector(".toast"); if (v) v.remove();
+  var d = document.createElement("div"); d.className = "toast" + (mal ? " mal" : ""); d.textContent = t;
+  document.body.appendChild(d); clearTimeout(tToast); tToast = setTimeout(function () { d.remove(); }, mal ? 4500 : 3000);
+}
+
+// ---------- Hojas (ventanas de abajo) ----------
+var hojaAbierta = null;
+function hoja(titulo, armar, alCerrar) {
+  cerrarHoja();
+  var velo = document.createElement("div"); velo.className = "velo";
+  var h = document.createElement("div"); h.className = "hoja"; h.setAttribute("role", "dialog");
+  h.innerHTML = "<h2>" + esc(titulo) + "</h2>";
+  velo.appendChild(h); document.body.appendChild(velo);
+  velo.addEventListener("click", function (e) { if (e.target === velo) cerrarHoja(); });
+  hojaAbierta = { velo: velo, alCerrar: alCerrar };
+  armar(h);
+  return h;
+}
+function cerrarHoja() {
+  if (!hojaAbierta) return;
+  var a = hojaAbierta; hojaAbierta = null; a.velo.remove(); parar();
+  if (a.alCerrar) a.alCerrar();
+}
+
+// ---------- Sesión y servicio ----------
+var ses = null;
+try { ses = JSON.parse(localStorage.getItem("a2_sesion") || "null"); } catch (e) { ses = null; }
+function guardarSesion(j) {
+  ses = { access: j.access_token, refresh: j.refresh_token, uid: j.user && j.user.id, nombre: (j.user && j.user.user_metadata && (j.user.user_metadata.full_name || j.user.user_metadata.name)) || (ses && ses.nombre) || "" };
+  localStorage.setItem("a2_sesion", JSON.stringify(ses));
+}
+function olvidarSesion() { ses = null; localStorage.removeItem("a2_sesion"); }
+
+function Falla(codigo, detalle) { this.codigo = codigo; this.detalle = detalle || ""; }
+
+async function pedido(metodo, ruta, cuerpo, extra, crudo) {
+  var h = { apikey: CLAVE };
+  if (!crudo) h["Content-Type"] = "application/json";
+  if (ses && ses.access) h.Authorization = "Bearer " + ses.access;
+  if (extra) for (var k in extra) h[k] = extra[k];
+  var r = await fetch(SB + ruta, { method: metodo, headers: h, body: cuerpo == null ? undefined : (crudo ? cuerpo : JSON.stringify(cuerpo)) });
+  return r;
+}
+var refrescando = null;
+async function refrescar() {
+  if (!ses || !ses.refresh) throw new Falla(401, "sin sesión");
+  if (!refrescando) refrescando = (async function () {
+    var r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CLAVE, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: ses.refresh }) });
+    if (!r.ok) { olvidarSesion(); throw new Falla(401, "sesión vencida"); }
+    guardarSesion(await r.json());
+  })().finally(function () { refrescando = null; });
+  return refrescando;
+}
+async function api(metodo, ruta, cuerpo, extra, crudo) {
+  var r = await pedido(metodo, ruta, cuerpo, extra, crudo);
+  if (r.status === 401 && ses) { await refrescar(); r = await pedido(metodo, ruta, cuerpo, extra, crudo); }
+  if (r.status === 401) { olvidarSesion(); setTimeout(pantallaEntrar, 0); throw new Falla(401, "sin sesión"); }
+  return r;
+}
+async function rest(metodo, ruta, cuerpo, extra) {
+  var r = await api(metodo, "/rest/v1/" + ruta, cuerpo, extra);
+  var t = await r.text();
+  if (r.status >= 300) throw new Falla(r.status, t);
+  return t ? JSON.parse(t) : null;
+}
+
+// ---------- Invitación (?de=@ID) ----------
+var deRaw = (new URLSearchParams(location.search).get("de") || "").trim().replace(/^@/, "").toLowerCase();
+if (/^[a-z0-9_.]{3,20}$/.test(deRaw)) sessionStorage.setItem("a2_de", deRaw);
+if (location.search) history.replaceState(null, "", location.pathname);
+function invitacion() { return sessionStorage.getItem("a2_de"); }
+
+// ---------- Qué es esta página ----------
+var FRASE = "Lamentablemente, para que la app esté en iPhone necesito una Mac y 99 dólares por año. Si la querés, te paso mi CBU.";
+function queEs(abierto) {
+  return '<details class="que"' + (abierto ? " open" : "") + '><summary>' + ic("info") + 'Qué podés hacer desde acá</summary>' +
+    '<div class="si">' + ic("check") + '<span>Ver las alarmas de tus amigos, escuchar, votar y proponer sonidos.</span></div>' +
+    '<div class="no">' + ic("no") + '<span>Poner alarmas, buscar amigos o gente random: eso es en la app (solo Android).</span></div>' +
+    '<p class="frase">“' + esc(FRASE) + '”</p></details>';
+}
+
+// ---------- Android: a la app ----------
+function esAndroid() { return /Android/i.test(navigator.userAgent); }
+function pantallaAndroid() {
+  var de = invitacion();
+  app.innerHTML = '<section class="tarjeta lino"><h2>' + (de ? 'Te invitan a complotar' : 'Alarma2 es una app') + '</h2>' +
+    '<p>' + (de ? '<b>@' + esc(de) + '</b> quiere que elijas, en secreto, con qué se despierta. ' : '') + 'En Android se juega desde la app, no desde acá.</p>' +
+    (de ? '<a class="boton cafe" href="intent://ch1-ch3.github.io/sumar/?de=' + encodeURIComponent(de) + '#Intent;scheme=https;package=com.alarma2.app;end">Ya la tengo: abrirla</a>' : '') +
+    '<div class="boton" role="note" aria-disabled="true">Bajate Alarma2</div>' +
+    '<p class="centro" style="margin:6px 0 0"><span class="chip cafe">Muy pronto en Google Play</span></p></section>';
+}
+
+// ---------- Entrar con Google ----------
+function aleatorio() {
+  var a = new Uint8Array(24); crypto.getRandomValues(a);
+  return Array.from(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+async function sha256(t) {
+  var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+}
+var gisCargado = null;
+function cargarGoogle() {
+  if (!gisCargado) gisCargado = new Promise(function (ok, mal) {
+    var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = ok; s.onerror = function () { gisCargado = null; mal(); }; document.head.appendChild(s);
+  });
+  return gisCargado;
+}
+async function pantallaEntrar() {
+  cerrarHoja(); $("pie-salir").hidden = true;
+  var de = invitacion();
+  app.innerHTML = (de ? '<section class="tarjeta lino"><h2>Te invitan a complotar</h2><p><b>@' + esc(de) + '</b> quiere que seas su cómplice: vas a elegir, en secreto, con qué se despierta.</p></section>' :
+    '<section class="tarjeta lino"><h2>Elegí con qué se despiertan</h2><p>Tus amigos ponen la alarma; vos proponés y votás el sonido. Ellos no saben cuál ni de quién hasta que suena.</p></section>') +
+    queEs(true) +
+    '<section class="tarjeta centro"><h2>Entrá con Google</h2><p>Si ya tenés cuenta en Alarma2, es la misma.</p><div id="gbtn"></div><p class="error" id="err-entrar"></p></section>';
+  try {
+    await cargarGoogle();
+    var crudo = aleatorio();
+    google.accounts.id.initialize({
+      client_id: GOOGLE, nonce: await sha256(crudo), ux_mode: "popup", auto_select: false, use_fedcm_for_prompt: true,
+      callback: function (resp) { entrarConToken(resp.credential, crudo); }
+    });
+    google.accounts.id.renderButton($("gbtn"), { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", locale: "es", width: 280 });
+  } catch (e) {
+    $("err-entrar").textContent = "No cargó el botón de Google. ¿Hay internet?";
+  }
+}
+async function entrarConToken(idToken, crudo) {
+  $("err-entrar").textContent = "Entrando…";
+  try {
+    var r = await fetch(SB + "/auth/v1/token?grant_type=id_token", { method: "POST", headers: { apikey: CLAVE, "Content-Type": "application/json" }, body: JSON.stringify({ provider: "google", id_token: idToken, nonce: crudo }) });
+    if (!r.ok) throw new Falla(r.status, await r.text());
+    guardarSesion(await r.json());
+    arrancar();
+  } catch (e) {
+    $("err-entrar").textContent = "No se pudo entrar. Probá de nuevo.";
+    pantallaEntrar();
+  }
+}
+
+// ---------- Perfil (@ID) ----------
+var yo = null;
+async function miPerfil() {
+  var a = await rest("GET", "perfiles?id=eq." + ses.uid + "&select=id,usuario,nombre");
+  return a && a.length ? a[0] : null;
+}
+function pantallaElegirId() {
+  var sugerido = (ses.nombre || "").split(" ")[0].slice(0, 40);
+  app.innerHTML = '<section class="tarjeta"><h2>Elegí tu @ID</h2><p>Así te encuentran tus amigos. Lo ven ellos y quien te invite.</p>' +
+    '<label for="f-id">Tu @ID</label><input type="text" id="f-id" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ej: juli.sanchez">' +
+    '<p style="font-size:13px;margin:0 0 10px">De 3 a 20: letras minúsculas, números, punto o guion bajo.</p>' +
+    '<label for="f-nombre">Cómo te llamamos</label><input type="text" id="f-nombre" maxlength="40" value="' + esc(sugerido) + '">' +
+    '<p class="error" id="err-id"></p><button class="boton" id="b-id">Listo</button></section>';
+  $("f-id").addEventListener("input", function () { this.value = this.value.toLowerCase().replace(/[^a-z0-9_.]/g, ""); });
+  $("b-id").onclick = async function () {
+    var u = $("f-id").value.trim(), n = $("f-nombre").value.trim().replace(/\s+/g, " ");
+    if (!/^[a-z0-9_.]{3,20}$/.test(u)) { $("err-id").textContent = "El @ID va de 3 a 20 letras, números, punto o guion bajo."; return; }
+    if (!n) { $("err-id").textContent = "Poné cómo te llamamos."; return; }
+    this.disabled = true; $("err-id").textContent = "";
+    try {
+      await rest("POST", "perfiles", { id: ses.uid, usuario: u, nombre: n }, { Prefer: "return=minimal" });
+      arrancar();
+    } catch (e) {
+      this.disabled = false;
+      if (e.detalle && e.detalle.indexOf("23505") >= 0) {
+        try { if (await miPerfil()) { arrancar(); return; } } catch (x) {}
+        $("err-id").textContent = "Ese @ID ya lo tiene otra persona. Probá con otro.";
+      } else $("err-id").textContent = "No se pudo guardar. ¿Hay internet?";
+    }
+  };
+}
+
+// ---------- Amistad desde el link ----------
+async function seguirInvitacion() {
+  var de = invitacion(); if (!de) return;
+  sessionStorage.removeItem("a2_de");
+  if (yo && de === yo.usuario) return;
+  try {
+    var a = await rest("POST", "rpc/buscar_perfil", { p_usuario: de });
+    if (!a || !a.length) { toast("No hay nadie con @" + de, true); return; }
+    var otro = a[0];
+    var ya = await rest("GET", "amistades?select=de,para,estado&or=(and(de.eq." + yo.id + ",para.eq." + otro.id + "),and(de.eq." + otro.id + ",para.eq." + yo.id + "))");
+    if (ya && ya.length) {
+      var f = ya[0];
+      if (f.estado === "aceptada") toast("Ya sos cómplice de @" + otro.usuario);
+      else if (f.de === otro.id) { await rest("POST", "rpc/aceptar_amistad", { otro: otro.id }); toast("Listo: sos cómplice de @" + otro.usuario); }
+      else toast("Esperando que @" + otro.usuario + " te acepte");
+      return;
+    }
+    await rest("POST", "amistades", { de: yo.id, para: otro.id }, { Prefer: "return=minimal" });
+    toast("Le mandamos tu solicitud a @" + otro.usuario);
+  } catch (e) {
+    toast(e.detalle && e.detalle.indexOf("tope") >= 0 ? "Mandaste muchas solicitudes sin respuesta." : "No se pudo mandar la solicitud.", true);
+  }
+}
+
+// ---------- Lista: alarmas de mis amigos ----------
+var listaTimer = null, detalleTimer = null;
+function pararTimers() { clearInterval(listaTimer); clearInterval(detalleTimer); listaTimer = detalleTimer = null; }
+function dosDig(n) { return (n < 10 ? "0" : "") + n; }
+function faltan(ms) {
+  var m = Math.max(0, Math.ceil(ms / 60000));
+  if (m < 60) return m + " min";
+  var h = Math.floor(m / 60), r = m % 60;
+  return h + " h" + (r ? " " + r + " min" : "");
+}
+function fecha(s) { return s ? Date.parse(s) : null; }
+
+async function alarmasDeAmigos() {
+  var ahora = encodeURIComponent(new Date().toISOString());
+  var a = await rest("GET", "alarmas?dueno=neq." + yo.id +
+    "&select=local_id,hora,minuto,dias,activa,dueno,perfiles(id,usuario,nombre),votaciones(id,sonar,estado,propuestas(count),mias:propuestas(id))" +
+    "&votaciones.sonar=gt." + ahora + "&votaciones.order=sonar&votaciones.mias.autor=eq." + yo.id);
+  var out = [];
+  (a || []).forEach(function (o) {
+    var v = o.votaciones && o.votaciones[0]; if (!v || !o.perfiles) return;
+    var sonar = fecha(v.sonar), cierre = sonar - 15 * 60000;
+    if (v.estado !== "abierta" || cierre <= Date.now()) return;   // solo complots abiertos
+    out.push({ dueno: o.perfiles, local: o.local_id, hora: o.hora, minuto: o.minuto, votacion: v.id, sonar: sonar, cierre: cierre,
+      propuestas: (v.propuestas && v.propuestas[0] && v.propuestas[0].count) || 0, yoPropuse: (v.mias || []).length > 0 });
+  });
+  out.sort(function (x, y) { return x.cierre - y.cierre; });
+  return out;
+}
+async function amistades() {
+  var a = await rest("GET", "amistades?select=de,para,estado,pd:perfiles!amistades_de_fkey(id,usuario,nombre),pp:perfiles!amistades_para_fkey(id,usuario,nombre)&order=creado");
+  return (a || []).map(function (o) { var mia = o.de === yo.id; return { otro: mia ? o.pp : o.pd, aceptada: o.estado === "aceptada", mia: mia }; });
+}
+
+async function pantallaLista() {
+  pararTimers(); cerrarHoja(); actual = null; alCambiarSonido = null; $("pie-salir").hidden = false;
+  if (!app.querySelector("#lista")) app.innerHTML = queEs(false) + '<div id="lista"><p class="vacio">Cargando…</p></div>';
+  await dibujarLista();
+  listaTimer = setInterval(function () { if (!document.hidden) dibujarLista(); }, 30000);
+}
+async function dibujarLista() {
+  var cont = $("lista"); if (!cont) return;
+  var al, am;
+  try { var r = await Promise.all([alarmasDeAmigos(), amistades()]); al = r[0]; am = r[1]; }
+  catch (e) { if (e.codigo !== 401) cont.innerHTML = '<p class="vacio">No se pudo cargar. Revisá la conexión.</p><button class="boton suave" id="b-reint">Probar de nuevo</button>'; var b = $("b-reint"); if (b) b.onclick = dibujarLista; return; }
+  if (!$("lista")) return;
+  var amigos = am.filter(function (x) { return x.aceptada; });
+  var recibidas = am.filter(function (x) { return !x.aceptada && !x.mia; });
+  var mandadas = am.filter(function (x) { return !x.aceptada && x.mia; });
+  var h = "";
+  if (recibidas.length) {
+    h += '<h3>Te quieren sumar</h3>';
+    recibidas.forEach(function (x) {
+      h += '<div class="tarjeta"><div class="quien">' + esc(x.otro.nombre) + '</div><p style="margin:0">@' + esc(x.otro.usuario) + '</p>' +
+        '<div class="par"><button class="boton" data-aceptar="' + esc(x.otro.id) + '">Aceptar</button><button class="boton suave" data-rechazar="' + esc(x.otro.id) + '">Ahora no</button></div></div>';
+    });
+  }
+  h += '<h3>Complots abiertos</h3>';
+  if (!al.length) {
+    h += '<div class="tarjeta"><p class="vacio" style="padding:6px">' + (amigos.length ? 'Ninguno de tus amigos tiene un complot abierto ahora. Cuando pongan una alarma, aparece acá.' : 'Todavía no tenés cómplices. Pediles su link de Alarma2 y abrilo acá.') + '</p></div>';
+  }
+  al.forEach(function (x, i) {
+    h += '<button class="tarjeta alarma" data-i="' + i + '"><div class="cabeza"><span class="ava">' + esc(inicial(x.dueno)) + '</span><div class="txt"><div class="quien">' + esc(x.dueno.nombre) + '</div><div class="id">@' + esc(x.dueno.usuario) + '</div></div><span class="ir">' + ic("ir") + '</span></div>' +
+      '<div class="hora" style="margin-top:12px">' + dosDig(x.hora) + ':' + dosDig(x.minuto) + '</div>' +
+      '<div class="chips"><span class="chip cafe">' + ic("reloj") + 'Cierra en ' + faltan(x.cierre - Date.now()) + '</span>' +
+      '<span class="chip borde">' + (x.propuestas === 1 ? '1 propuesta' : x.propuestas + ' propuestas') + '</span>' +
+      (x.yoPropuse ? '<span class="chip ok">' + ic("check") + 'Ya propusiste</span>' : '') + '</div></button>';
+  });
+  if (mandadas.length) h += '<p style="margin-top:16px;font-size:14px">Esperando que te acepten: ' + mandadas.map(function (x) { return '<b>@' + esc(x.otro.usuario) + '</b>'; }).join(", ") + '</p>';
+  if (amigos.length) h += '<h3>Tus cómplices</h3><div class="chips" style="margin-top:0">' + amigos.map(function (x) { return '<span class="amigo"><span class="ava chica">' + esc(inicial(x.otro)) + '</span>' + esc(x.otro.nombre) + '</span>'; }).join("") + '</div>';
+  $("lista").innerHTML = h;
+  $("lista").querySelectorAll("[data-i]").forEach(function (b) { b.onclick = function () { pantallaDetalle(al[+b.dataset.i]); }; });
+  $("lista").querySelectorAll("[data-aceptar]").forEach(function (b) { b.onclick = async function () {
+    b.disabled = true; try { await rest("POST", "rpc/aceptar_amistad", { otro: b.dataset.aceptar }); toast("Listo: son cómplices"); } catch (e) { toast("No se pudo aceptar.", true); } dibujarLista(); }; });
+  $("lista").querySelectorAll("[data-rechazar]").forEach(function (b) { b.onclick = async function () {
+    b.disabled = true; var o = b.dataset.rechazar;
+    try { await rest("DELETE", "amistades?or=(and(de.eq." + yo.id + ",para.eq." + o + "),and(de.eq." + o + ",para.eq." + yo.id + "))"); } catch (e) { toast("No se pudo.", true); } dibujarLista(); }; });
+}
+
+// ---------- Escuchar ----------
+var parlante = new Audio(); parlante.preload = "none";
+var sonando = null, alCambiarSonido = null, cacheAudios = {};
+parlante.onended = function () { sonando = null; if (alCambiarSonido) alCambiarSonido(); };
+function parar() { try { parlante.pause(); } catch (e) {} if (sonando) { sonando = null; if (alCambiarSonido) alCambiarSonido(); } }
+async function tocar(clave, url) {
+  if (sonando === clave) { parar(); return; }
+  parar();
+  sonando = clave; if (alCambiarSonido) alCambiarSonido();
+  try {
+    var u = typeof url === "function" ? await url() : url;
+    if (sonando !== clave) return;
+    parlante.src = u; parlante.volume = 1; await parlante.play();
+  } catch (e) { if (sonando === clave) { sonando = null; if (alCambiarSonido) alCambiarSonido(); toast("No se pudo reproducir.", true); } }
+}
+async function urlPropuesta(p) {
+  if (p.banco) return "/complot/banco/" + encodeURIComponent(p.banco) + ".wav";
+  if (cacheAudios[p.audio]) return cacheAudios[p.audio];
+  var r = await api("GET", "/storage/v1/object/authenticated/audios/" + p.audio.split("/").map(encodeURIComponent).join("/"));
+  if (!r.ok) throw new Falla(r.status, "");
+  var u = URL.createObjectURL(await r.blob()); cacheAudios[p.audio] = u; return u;
+}
+
+// ---------- Detalle de una alarma ----------
+var actual = null;
+function origen(t) { return { grabado: "Grabado", subido: "Subido", myinstants: "De myinstants", banco: "Del banco" }[t] || esc(t); }
+async function detalle(a) {
+  var ahora = encodeURIComponent(new Date().toISOString());
+  var vs = await rest("GET", "votaciones?dueno=eq." + a.dueno.id + "&local_id=eq." + a.local + "&sonar=gt." + ahora + "&order=sonar&limit=1&select=id,sonar,estado,ganadora");
+  if (!vs || !vs.length) return { v: null, props: [], miVoto: null, ganadora: null };
+  var v = vs[0]; v.sonar = fecha(v.sonar); v.cierre = v.sonar - 15 * 60000; v.abierta = v.estado === "abierta";
+  var r = await Promise.all([
+    rest("GET", "votos?votacion=eq." + v.id + "&select=votante,propuesta"),
+    rest("GET", "propuestas?votacion=eq." + v.id + "&order=creado&select=id,tipo,banco,audio,nombre,duracion_ms,autor:perfiles(id,usuario,nombre)")
+  ]);
+  var cuenta = {}, mio = null;
+  (r[0] || []).forEach(function (o) { cuenta[o.propuesta] = (cuenta[o.propuesta] || 0) + 1; if (o.votante === yo.id) mio = o.propuesta; });
+  var props = (r[1] || []).map(function (o) { o.votos = cuenta[o.id] || 0; return o; });
+  return { v: v, props: props, miVoto: mio, ganadora: v.ganadora };
+}
+function sePuede(v) { return v && v.abierta && v.cierre > Date.now(); }
+
+async function pantallaDetalle(a) {
+  pararTimers(); actual = { a: a, d: null };
+  app.innerHTML = '<button class="volver" id="b-volver">' + ic("volver") + 'Complots</button>' +
+    '<section class="tarjeta"><div class="cabeza"><span class="ava">' + esc(inicial(a.dueno)) + '</span><div class="txt"><div class="quien">' + esc(a.dueno.nombre) + '</div><div class="id">@' + esc(a.dueno.usuario) + '</div></div></div>' +
+    '<div class="hora" style="font:800 52px/1 Epilogue,sans-serif;margin:14px 0 6px">' + dosDig(a.hora) + ':' + dosDig(a.minuto) + '</div><div class="chips" id="chips"></div></section>' +
+    '<div id="det"><p class="vacio">Cargando…</p></div>';
+  $("b-volver").onclick = function () { parar(); app.innerHTML = ""; pantallaLista(); };
+  alCambiarSonido = function () { if (actual && actual.d) dibujarDetalle(); };
+  await cargarDetalle();
+  detalleTimer = setInterval(function () { if (!document.hidden && !hojaAbierta) cargarDetalle(); }, 15000);
+}
+async function cargarDetalle() {
+  if (!actual) return;
+  try { actual.d = await detalle(actual.a); actual.fallo = false; } catch (e) { actual.fallo = true; if (e.codigo === 401) return; }
+  dibujarDetalle();
+}
+function dibujarDetalle() {
+  var det = $("det"); if (!det || !actual) return;
+  var d = actual.d;
+  if (!d) { det.innerHTML = '<p class="vacio">No se pudo cargar. Revisá la conexión.</p>'; return; }
+  var v = d.v;
+  if (!v) { $("chips").innerHTML = ""; det.innerHTML = '<p class="vacio">Ya no hay complot para esta alarma: la apagaron o cambió.</p>'; return; }
+  var puede = sePuede(v);
+  $("chips").innerHTML = puede ? '<span class="chip cafe">' + ic("reloj") + 'Cierra en ' + faltan(v.cierre - Date.now()) + '</span>' : '<span class="chip cafe">' + ic("candado") + 'Cerrado</span>';
+  var mia = d.props.filter(function (p) { return p.autor && p.autor.id === yo.id; })[0];
+  var h = actual.fallo ? '<p class="cartel cafe">Sin conexión: lo que ves puede estar viejo.</p>' : "";
+  if (puede && !mia) h += '<button class="boton" id="b-proponer">' + ic("megafono") + 'Proponer un sonido</button>';
+  else if (mia) h += '<div class="cartel lino">' + ic("check") + 'Ya propusiste “' + esc(mia.nombre) + '”</div>';
+  if (!puede) h += '<div class="cartel cafe">' + ic("candado") + 'Cerrado: ya no se propone ni se vota</div>';
+  h += '<h3>' + (d.props.length === 0 ? 'Propuestas' : d.props.length === 1 ? '1 propuesta' : d.props.length + ' propuestas') + '</h3>';
+  if (!d.props.length) h += '<p class="vacio">' + (puede ? 'Nadie propuso nada todavía. Arrancá vos.' : 'Nadie propuso nada: va a sonar su sonido de reserva.') + '</p>';
+  // Va ganando: más votos; empate, la propuesta primero (como el cierre del servicio).
+  var lider = null;
+  if (!v.abierta) lider = d.ganadora;
+  else if (d.props.length) lider = d.props.map(function (p, i) { return { p: p, i: i }; }).sort(function (x, y) { return (y.p.votos - x.p.votos) || (x.i - y.i); })[0].p.id;
+  d.props.forEach(function (p, i) {
+    var gana = p.id === lider && (p.votos > 0 || !v.abierta), miVoto = p.id === d.miVoto, esMia = p.autor && p.autor.id === yo.id;
+    h += '<div class="tarjeta' + (gana ? ' gana' : '') + '"><div class="prop"><div><button class="play" data-tocar="' + i + '" aria-label="' + (sonando === p.id ? 'Parar' : 'Escuchar') + '">' + ic(sonando === p.id ? "stop" : "play") + '</button>' +
+      '<div class="votos">' + (p.votos === 1 ? '1 voto' : p.votos + ' votos') + '</div></div><div class="der"><div class="nombre">' + esc(p.nombre) + '</div>' +
+      '<div class="quien" style="font-size:15px">' + (esMia ? 'Tuya' : 'de ' + esc(p.autor ? p.autor.nombre : '?')) + '</div>' +
+      '<div style="font-size:14px;color:var(--suave)">' + origen(p.tipo) + ' · ' + Math.round(p.duracion_ms / 1000) + ' s</div><div class="chips">' +
+      (gana ? '<span class="chip mostaza">' + ic("estrella") + (v.abierta ? 'Va ganando' : 'Ganó') + '</span>' : '') +
+      (miVoto ? '<span class="chip ok">' + ic("check") + 'Tu voto</span>' : '') + '</div>' +
+      (miVoto && puede ? '<button class="link" data-retirar="1">Retirar</button>' : '') +
+      (!miVoto && puede ? '<button class="votar" data-votar="' + i + '">' + ic("mano") + 'Votar</button>' : '') +
+      '</div></div></div>';
+  });
+  if (puede && d.props.length) h += '<p class="centro" style="font-size:14px">Un voto por persona. Lo podés cambiar o retirar hasta que cierre. Se vale votarte.</p>';
+  det.innerHTML = h;
+  var bp = $("b-proponer"); if (bp) bp.onclick = proponer;
+  det.querySelectorAll("[data-tocar]").forEach(function (b) { b.onclick = function () { var p = d.props[+b.dataset.tocar]; tocar(p.id, function () { return urlPropuesta(p); }); }; });
+  det.querySelectorAll("[data-votar]").forEach(function (b) { b.onclick = function () { votar(d.props[+b.dataset.votar]); }; });
+  det.querySelectorAll("[data-retirar]").forEach(function (b) { b.onclick = retirar; });
+}
+async function votar(p) {
+  var v = actual.d.v;
+  try {
+    await rest("POST", "votos?on_conflict=votacion,votante", { votacion: v.id, votante: yo.id, propuesta: p.id }, { Prefer: "resolution=merge-duplicates,return=minimal" });
+    toast("Votaste “" + p.nombre + "”");
+  } catch (e) { toast(e.codigo === 403 || (e.detalle || "").indexOf("42501") >= 0 ? "El complot ya cerró: no se puede votar." : "No se pudo votar.", true); }
+  cargarDetalle();
+}
+async function retirar() {
+  var v = actual.d.v;
+  try {
+    var r = await rest("DELETE", "votos?votacion=eq." + v.id + "&votante=eq." + yo.id, null, { Prefer: "return=representation" });
+    toast(r && r.length ? "Voto retirado" : "El complot ya cerró: el voto queda.", !(r && r.length));
+  } catch (e) { toast("No se pudo retirar.", true); }
+  cargarDetalle();
+}
+
+// ---------- Proponer ----------
+function votacionAbierta() {
+  var v = actual && actual.d && actual.d.v;
+  if (!sePuede(v)) { toast("El complot ya cerró: no se puede proponer.", true); cerrarHoja(); return null; }
+  return v;
+}
+var condicionesOk = false;
+async function proponer() {
+  if (!votacionAbierta()) return;
+  if (!condicionesOk) {
+    try { var c = await rest("POST", "rpc/mis_condiciones", {}); condicionesOk = !!c; } catch (e) {}
+  }
+  if (condicionesOk) hojaProponer(); else hojaCondiciones(hojaProponer);
+}
+function hojaCondiciones(seguir) {
+  hoja("Antes de complotar", function (h) {
+    h.insertAdjacentHTML("beforeend", '<p style="color:var(--lino)">Zarpado entre amigos, sí. Acoso, odio, contenido sexual, amenazas o audios ajenos, no.</p>' +
+      '<p>Lo que mandás es cosa tuya: si rompe las reglas, se borra.</p><p><a href="/condiciones.html" target="_blank" rel="noopener" style="color:var(--mostaza);font-weight:700">Leer las condiciones</a></p>' +
+      '<button class="boton" id="b-acepto">Acepto, a complotar</button><button class="boton suave" id="b-no">Mejor no</button>');
+    $("b-no").onclick = cerrarHoja;
+    $("b-acepto").onclick = async function () {
+      this.disabled = true;
+      try { await rest("POST", "rpc/aceptar_condiciones", {}); condicionesOk = true; cerrarHoja(); seguir(); }
+      catch (e) { this.disabled = false; toast("No se pudo guardar. ¿Hay internet?", true); }
+    };
+  });
+}
+
+var populares = null, buscadorAnda = true;
+async function cargarPopulares() {
+  if (!populares) { var r = await fetch("/complot/populares.json"); populares = await r.json(); }
+  return populares;
+}
+function filaSonido(s, i, pref) {
+  return '<div class="fila"><button class="play chico" data-escuchar="' + pref + i + '" aria-label="Escuchar">' + ic(sonando === pref + i ? "stop" : "play") + '</button>' +
+    '<span class="n">' + esc(s.n) + '</span><button class="megafono" data-elegir="' + pref + i + '" aria-label="Proponer “' + esc(s.n) + '”">' + ic("megafono") + '</button></div>';
+}
+function hojaProponer() {
+  if (!votacionAbierta()) return;
+  var cuantos = 10, resultados = [], siguiente = null, buscando = false, palabra = "";
+  var h = hoja("Proponer un sonido", function (h) {
+    h.insertAdjacentHTML("beforeend",
+      '<button class="boton cafe" id="b-grabar">' + ic("mic") + 'Grabar</button>' +
+      '<div id="buscador"' + (buscadorAnda ? '' : ' hidden') + '><div class="par" style="align-items:center"><input type="text" id="f-buscar" placeholder="Buscar en myinstants" maxlength="60" enterkeyhint="search" style="flex:1">' +
+      '<button class="megafono" id="b-buscar" aria-label="Buscar" style="width:54px;height:54px">' + ic("buscar") + '</button></div><div id="resultados"></div></div>' +
+      '<h3>Populares en Argentina</h3><div id="populares"><p class="vacio">Cargando…</p></div>' +
+      '<p style="font-size:12px;margin-top:10px">Sonidos de <a href="https://www.myinstants.com" target="_blank" rel="noopener" style="color:var(--suave)">myinstants.com</a></p>' +
+      '<button class="boton suave" id="b-cancelar">Cancelar</button>');
+    $("b-cancelar").onclick = cerrarHoja;
+    $("b-grabar").onclick = function () { cerrarHoja(); hojaGrabar(); };
+    var buscar = async function (mas) {
+      var q = $("f-buscar").value.trim(); if (!q || buscando) return;
+      if (!mas) { palabra = q; resultados = []; siguiente = 1; }
+      buscando = true; $("resultados").innerHTML = '<p class="vacio">Buscando…</p>';
+      try {
+        var r = await api("POST", "/functions/v1/buscar-sonidos", { q: palabra, page: siguiente || 1 });
+        var j = await r.json().catch(function () { return {}; });
+        if (r.status === 429) { $("resultados").innerHTML = '<p class="vacio">El buscador está a full. Probá en ' + Math.max(1, Math.ceil((j.espera || 600) / 60)) + ' min, o elegí de los populares.</p>'; return; }
+        if (!r.ok) { buscadorAnda = false; $("resultados").innerHTML = '<p class="vacio">El buscador no anda ahora. Elegí de los populares o grabá.</p>'; return; }
+        resultados = resultados.concat((j.results || []).map(function (x) { return { n: x.name, a: x.sound, slug: x.slug }; }));
+        siguiente = j.next || null;
+        dibujarResultados();
+      } catch (e) { if (e.codigo !== 401) $("resultados").innerHTML = '<p class="vacio">No se pudo buscar. ¿Hay internet?</p>'; }
+      finally { buscando = false; }
+    };
+    $("b-buscar").onclick = function () { buscar(false); };
+    $("f-buscar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); buscar(false); } });
+    function dibujarResultados() {
+      var c = $("resultados"); if (!c) return;
+      if (!resultados.length) { c.innerHTML = '<p class="vacio">Nada con “' + esc(palabra) + '”. Probá otra palabra.</p>'; return; }
+      c.innerHTML = resultados.map(function (s, i) { return filaSonido(s, i, "b"); }).join("") + (siguiente ? '<button class="boton suave" id="b-mas-buscar">Ver más</button>' : '');
+      var m = $("b-mas-buscar"); if (m) m.onclick = function () { buscar(true); };
+      conectar(c, resultados, "b");
+    }
+    function dibujarPopulares() {
+      var c = $("populares"); if (!c || !populares) return;
+      c.innerHTML = populares.slice(0, cuantos).map(function (s, i) { return filaSonido(s, i, "p"); }).join("") + (cuantos < populares.length ? '<button class="boton suave" id="b-mas">Ver más de Argentina</button>' : '');
+      var m = $("b-mas"); if (m) m.onclick = function () { cuantos += 10; dibujarPopulares(); };
+      conectar(c, populares, "p");
+    }
+    function conectar(c, lista, pref) {
+      c.querySelectorAll("[data-escuchar]").forEach(function (b) { b.onclick = function () { var s = lista[+b.dataset.escuchar.slice(1)]; tocar(b.dataset.escuchar, s.a); }; });
+      c.querySelectorAll("[data-elegir]").forEach(function (b) { b.onclick = function () { var s = lista[+b.dataset.elegir.slice(1)]; confirmar(s.n, function (mensaje) { return mandarMyinstants(s, mensaje); }); }; });
+    }
+    alCambiarSonido = function () { dibujarPopulares(); if (resultados.length) dibujarResultados(); };
+    cargarPopulares().then(dibujarPopulares).catch(function () { var c = $("populares"); if (c) c.innerHTML = '<p class="vacio">No cargó la lista.</p>'; });
+  }, function () { alCambiarSonido = function () { if (actual && actual.d) dibujarDetalle(); }; });
+}
+
+function confirmar(nombre, mandar, extra) {
+  if (!votacionAbierta()) return;
+  parar();
+  hoja("¿Proponer “" + nombre + "”?", function (h) {
+    h.insertAdjacentHTML("beforeend", (extra || "") +
+      '<label for="f-msj">Mensaje para cuando suene (opcional)</label><input type="text" id="f-msj" maxlength="' + LARGO_MENSAJE + '" placeholder="¡Arriba, dormilón!">' +
+      '<div class="cartel lino" style="margin-top:14px">' + ic("candado") + 'Una vez mandado no se puede cambiar ni borrar.</div>' +
+      '<button class="boton" id="b-si">Sí, mandarlo</button><button class="boton suave" id="b-no2">Mejor no</button>');
+    $("b-no2").onclick = cerrarHoja;
+    $("b-si").onclick = async function () {
+      var b = this; b.disabled = true; b.textContent = "Mandando…";
+      var m = $("f-msj").value.replace(/\s+/g, " ").trim().slice(0, LARGO_MENSAJE) || null;
+      var e = await mandar(m);
+      if (e) { b.disabled = false; b.textContent = "Sí, mandarlo"; toast(e, true); if (e.indexOf("cerró") >= 0 || e.indexOf("Ya propusiste") >= 0) { cerrarHoja(); cargarDetalle(); } return; }
+      cerrarHoja(); toast("Listo: “" + nombre + "” está en el complot"); cargarDetalle();
+    };
+  });
+}
+
+// ---------- Audio: prepararlo como la app (WAV mono 22 kHz, máx. 30 s) ----------
+var UMBRAL_SILENCIO = 0.02, PICO_MINIMO = 0.08, FUERZA_MINIMA = 0.015;
+function Rechazo(m) { this.motivo = m; }
+function remuestrear(x, de, a) {
+  if (de === a || !x.length) return x;
+  var n = Math.floor(x.length * a / de), y = new Float32Array(n);
+  for (var i = 0; i < n; i++) { var p = i * de / a, j = Math.min(Math.floor(p), x.length - 1), k = Math.min(j + 1, x.length - 1), f = p - j; y[i] = x[j] * (1 - f) + x[k] * f; }
+  return y;
+}
+function percentil(x, p) { var a = Float32Array.from(x, Math.abs); a.sort(); return a[Math.floor((a.length - 1) * p)]; }
+function fuerzaBajo(x) {
+  if (!x.length) return 0; var u = percentil(x, 0.999) * 0.1, s = 0, n = 0;
+  for (var i = 0; i < x.length; i++) if (Math.abs(x[i]) > u) { s += x[i] * x[i]; n++; }
+  return n ? Math.sqrt(s / n) : 0;
+}
+function subida(x) {   // F20 (D54): igual que AudioBajo de la app
+  var f = fuerzaBajo(x); if (f <= 0 || f >= 0.05) return 1;
+  var cp = percentil(x, 0.999), porTecho = cp > 0 ? 0.98 / cp : 30;
+  return Math.max(1, Math.min(0.125 / f, porTecho, 30));
+}
+function preparar(mono, sr) {
+  var crudo = remuestrear(mono, sr, SR), pico0 = 0;
+  for (var i = 0; i < crudo.length; i++) pico0 = Math.max(pico0, Math.abs(crudo[i]));
+  if (!crudo.length || pico0 <= UMBRAL_SILENCIO) throw new Rechazo("Este audio no se escucha, grabá otro.");
+  var g = subida(crudo), x = crudo;
+  if (g > 1.0001) { x = new Float32Array(crudo.length); for (i = 0; i < x.length; i++) x[i] = Math.max(-1, Math.min(1, crudo[i] * g)); }
+  var ini = -1, fin = -1;
+  for (i = 0; i < x.length; i++) if (Math.abs(x[i]) > UMBRAL_SILENCIO) { if (ini < 0) ini = i; fin = i; }
+  if (ini < 0 || fin <= ini) throw new Rechazo("Este audio no se escucha, grabá otro.");
+  var margen = SR / 20; ini = Math.max(0, ini - margen); fin = Math.min(x.length - 1, fin + margen);
+  var corte = x.subarray(ini, fin + 1), pico = 0, s = 0, n = 0;
+  for (i = 0; i < corte.length; i++) { var v = Math.abs(corte[i]); pico = Math.max(pico, v); if (v > UMBRAL_SILENCIO) { s += v * v; n++; } }
+  var fuerza = Math.sqrt(s / Math.max(1, n)), ms = Math.floor(corte.length * 1000 / SR);
+  if (pico < PICO_MINIMO || fuerza < FUERZA_MINIMA) throw new Rechazo("Este audio no se escucha, grabá otro.");
+  if (ms > MAX_MS) throw new Rechazo("Dura " + Math.floor(ms / 1000) + " segundos y el máximo es 30.");
+  if (ms < 300) throw new Rechazo("Es demasiado cortito. Probá con algo un poco más largo.");
+  return { wav: wav(corte), ms: ms };
+}
+function wav(x) {
+  var b = new ArrayBuffer(44 + x.length * 2), d = new DataView(b), o = 0;
+  function str(t) { for (var i = 0; i < t.length; i++) d.setUint8(o++, t.charCodeAt(i)); }
+  str("RIFF"); d.setUint32(o, 36 + x.length * 2, true); o += 4; str("WAVE"); str("fmt ");
+  d.setUint32(o, 16, true); o += 4; d.setUint16(o, 1, true); o += 2; d.setUint16(o, 1, true); o += 2;
+  d.setUint32(o, SR, true); o += 4; d.setUint32(o, SR * 2, true); o += 4; d.setUint16(o, 2, true); o += 2; d.setUint16(o, 16, true); o += 2;
+  str("data"); d.setUint32(o, x.length * 2, true); o += 4;
+  for (var i = 0; i < x.length; i++) { var v = Math.max(-1, Math.min(1, x[i])); d.setInt16(o, Math.round(v * 32767), true); o += 2; }
+  return new Blob([b], { type: "audio/wav" });
+}
+function aMono(buf) {
+  var n = buf.length, c = buf.numberOfChannels, m = new Float32Array(n);
+  for (var k = 0; k < c; k++) { var ch = buf.getChannelData(k); for (var i = 0; i < n; i++) m[i] += ch[i] / c; }
+  return m;
+}
+function decodificar(bytes) {
+  var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+  return new Promise(function (ok, mal) { ctx.decodeAudioData(bytes, ok, mal); }).finally(function () { if (ctx.close) ctx.close(); });
+}
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  var a = new Uint8Array(16); crypto.getRandomValues(a); a[6] = (a[6] & 15) | 64; a[8] = (a[8] & 63) | 128;
+  var h = Array.from(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+
+// Manda la propuesta con las mismas puertas que la app: sube el audio a <votación>/<al azar>.wav y después la propuesta.
+async function mandarPropuesta(tipo, nombre, listo, mensaje) {
+  var v = votacionAbierta(); if (!v) return "El complot ya cerró: no se puede proponer.";
+  try {
+    var ruta = v.id + "/" + uuid() + ".wav";
+    var r = await api("POST", "/storage/v1/object/audios/" + ruta, listo.wav, { "Content-Type": "audio/wav", "x-upsert": "true" }, true);
+    if (!r.ok) {
+      if (r.status === 400 || r.status === 403) {
+        try { var c = await rest("POST", "rpc/mis_condiciones", {}); if (!c) { condicionesOk = false; return "Antes de complotar, aceptá las condiciones."; } } catch (e) {}
+        return "El complot ya cerró o no podés proponer acá.";
+      }
+      return "No se pudo subir el audio. ¿Hay internet?";
+    }
+    var cuerpo = { votacion: v.id, autor: yo.id, tipo: tipo, nombre: nombre.slice(0, 100), duracion_ms: listo.ms, audio: ruta };
+    if (mensaje) cuerpo.mensaje = mensaje;
+    await rest("POST", "propuestas", cuerpo, { Prefer: "return=minimal" });
+    return null;
+  } catch (e) {
+    var t = e.detalle || "";
+    if (t.indexOf("falta_condiciones") >= 0) { condicionesOk = false; return "Antes de complotar, aceptá las condiciones."; }
+    if (t.indexOf("23505") >= 0) return "Ya propusiste un sonido para esta alarma.";
+    if (t.indexOf("propuestas_mensaje_largo") >= 0) return "El mensaje es muy largo (hasta 60 letras).";
+    if (e.codigo === 403 || t.indexOf("42501") >= 0) return "El complot ya cerró: no se puede proponer.";
+    return e instanceof Falla ? "No se pudo mandar (" + e.codigo + ")." : "No se pudo mandar. ¿Hay internet?";
+  }
+}
+async function mandarMyinstants(s, mensaje) {
+  try {
+    var r = await api("POST", "/functions/v1/buscar-sonidos", { audio: s.a });
+    if (!r.ok) return "No se pudo bajar el sonido de myinstants.";
+    var buf = await decodificar(await r.arrayBuffer());
+    var listo = preparar(aMono(buf), buf.sampleRate);
+  } catch (e) { return e instanceof Rechazo ? e.motivo : "No se pudo preparar ese sonido. Probá otro."; }
+  return mandarPropuesta("myinstants", s.n, listo, mensaje);
+}
+
+// ---------- Grabar (hasta 30 s) ----------
+function hojaGrabar() {
+  if (!votacionAbierta()) return;
+  var rec = null, listo = null, urlPrueba = null;
+  hoja("Grabar", function (h) {
+    h.insertAdjacentHTML("beforeend", '<p class="centro">Tocá para grabar. Hasta 30 segundos.</p><button class="grabar" id="b-rec" aria-label="Grabar">' + ic("mic") + '</button>' +
+      '<div class="reloj" id="rec-t">0:00</div><p class="error centro" id="rec-err"></p><div id="rec-listo"></div><button class="boton suave" id="b-cerrar-rec">Cancelar</button>');
+    $("b-cerrar-rec").onclick = cerrarHoja;
+    $("b-rec").onclick = function () { if (rec) terminar(); else empezar(); };
+  }, function () { if (rec) { rec.cortar(); rec = null; } if (urlPrueba) URL.revokeObjectURL(urlPrueba); });
+
+  async function empezar() {
+    $("rec-err").textContent = ""; $("rec-listo").innerHTML = ""; listo = null;
+    try { rec = await grabadora(function (s) { var t = $("rec-t"); if (t) t.textContent = Math.floor(s / 60) + ":" + dosDig(Math.floor(s % 60)); }, terminar); }
+    catch (e) { rec = null; $("rec-err").textContent = "Sin permiso de micrófono no se puede grabar. Podés elegir de los populares."; return; }
+    var b = $("b-rec"); b.classList.add("vivo"); b.innerHTML = ic("stop"); b.setAttribute("aria-label", "Parar");
+  }
+  function terminar() {
+    if (!rec) return;
+    var r = rec; rec = null;
+    var b = $("b-rec"); if (b) { b.classList.remove("vivo"); b.innerHTML = ic("mic"); b.setAttribute("aria-label", "Grabar de nuevo"); }
+    var datos = r.cortar();
+    try { listo = preparar(datos.muestras, datos.sr); }
+    catch (e) { $("rec-err").textContent = e instanceof Rechazo ? e.motivo : "No se pudo grabar."; return; }
+    if (urlPrueba) URL.revokeObjectURL(urlPrueba);
+    urlPrueba = URL.createObjectURL(listo.wav);
+    var nombre = "Grabación de @" + yo.usuario;
+    $("rec-listo").innerHTML = '<div class="fila" style="justify-content:center"><button class="play" id="b-oir">' + ic("play") + '</button><span>' + Math.round(listo.ms / 1000) + ' s</span></div>' +
+      '<button class="boton" id="b-usar">' + ic("megafono") + 'Proponer esta</button>';
+    $("b-oir").onclick = function () { tocar("grabacion", urlPrueba); };
+    $("b-usar").onclick = function () { var l = listo; confirmar(nombre, function (m) { return mandarPropuesta("grabado", nombre, l, m); }); };
+  }
+}
+async function grabadora(alTic, alMaximo) {
+  var stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+  if (ctx.state === "suspended") await ctx.resume();
+  var fuente = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), trozos = [], total = 0, max = ctx.sampleRate * MAX_MS / 1000, avisado = false;
+  proc.onaudioprocess = function (e) {
+    if (total >= max) { if (!avisado) { avisado = true; setTimeout(alMaximo, 0); } return; }
+    var d = e.inputBuffer.getChannelData(0); trozos.push(new Float32Array(d)); total += d.length; alTic(total / ctx.sampleRate);
+  };
+  var mudo = ctx.createGain(); mudo.gain.value = 0;
+  fuente.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
+  return {
+    cortar: function () {
+      try { proc.disconnect(); fuente.disconnect(); } catch (e) {}
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      var sr = ctx.sampleRate; if (ctx.close) ctx.close();
+      var m = new Float32Array(Math.min(total, max)), o = 0;
+      for (var i = 0; i < trozos.length && o < m.length; i++) { var t = trozos[i].subarray(0, m.length - o); m.set(t, o); o += t.length; }
+      return { muestras: m, sr: sr };
+    }
+  };
+}
+
+// ---------- Arranque ----------
+$("salir").onclick = async function () {
+  try { await pedido("POST", "/auth/v1/logout?scope=local", {}); } catch (e) {}
+  olvidarSesion(); yo = null; condicionesOk = false; pararTimers();
+  if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  pantallaEntrar();
+};
+async function arrancar() {
+  if (esAndroid()) { pantallaAndroid(); return; }
+  if (!ses || !ses.uid) { pantallaEntrar(); return; }
+  app.innerHTML = '<p class="vacio">Cargando…</p>';
+  try { yo = await miPerfil(); }
+  catch (e) { if (e.codigo !== 401) app.innerHTML = '<p class="vacio">No se pudo cargar. Revisá la conexión.</p><button class="boton suave" onclick="arrancar()">Probar de nuevo</button>'; return; }
+  if (!yo) { pantallaElegirId(); return; }
+  await seguirInvitacion();
+  app.innerHTML = ""; pantallaLista();
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden && actual && $("det")) cargarDetalle(); });
+arrancar();
+</script>
+</body>
+</html>
