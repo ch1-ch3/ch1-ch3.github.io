@@ -249,7 +249,7 @@ function pantallaAndroid() {
   app.innerHTML = '<section class="tarjeta lino"><h2>' + (de ? 'Te invitan a complotar' : 'Alarma2 es una app') + '</h2>' +
     '<p>' + (de ? '<b>@' + esc(de) + '</b> quiere que elijas, en secreto, con qué se despierta. ' : '') + 'En Android se juega desde la app, no desde acá.</p>' +
     (de ? '<a class="boton cafe" href="intent://ch1-ch3.github.io/sumar/?de=' + encodeURIComponent(de) + '#Intent;scheme=https;package=com.alarma2.app;end">Ya la tengo: abrirla</a>' : '') +
-    '<a class="boton" href="/' + (de ? '?de=' + encodeURIComponent(de) : '') + '#bajar">Bajate Alarma2</a>' +
+    '<p>¿No la tenés? Está en prueba: pedile a quien te invitó que te sume con tu mail de Gmail.</p>' +
     '<p class="centro" style="margin:6px 0 0"><span class="chip cafe">Muy pronto en Google Play</span></p></section>';
 }
 

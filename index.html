@@ -47,18 +47,12 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
   <h2>Te invitan a complotar</h2>
   <p><span class="de" id="quien"></span> quiere que seas su cómplice: vas a poder elegir, en secreto, con qué se despierta.</p>
   <a class="boton" id="abrir" href="#"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M720-520h-80q-17 0-28.5-11.5T600-560q0-17 11.5-28.5T640-600h80v-80q0-17 11.5-28.5T760-720q17 0 28.5 11.5T800-680v80h80q17 0 28.5 11.5T920-560q0 17-11.5 28.5T880-520h-80v80q0 17-11.5 28.5T760-400q-17 0-28.5-11.5T720-440v-80Zm-360 40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-240v-32q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240Z"/></svg>Abrir en la app</a>
-  <p style="margin:8px 0 0;font-size:15px">¿No tenés la app? Bajala acá abajo y volvé a tocar el link.</p>
+  <p style="margin:8px 0 0;font-size:15px">¿No tenés la app? Pedile a quien te invitó que te sume a la prueba.</p>
 </section>
 
 <section class="tarjeta" id="bajar">
-  <h2>Bajar la app</h2>
-  <p>Por ahora es solo para Android.</p>
-  <a class="boton" id="bajar-apk" href="/Alarma2.apk" download><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"/></svg>Bajar la app para Android</a>
-  <ol style="margin-top:14px">
-    <li>Abrí el archivo que se bajó (<b>Alarma2.apk</b>).</li>
-    <li>Si te pregunta, dejá que se instalen apps de ese origen.</li>
-    <li>Abrí Alarma2 y entrá con tu cuenta de Google.</li>
-  </ol>
+  <h2>La app</h2>
+  <p>Es para Android. Estamos en prueba: pedile a quien te invitó que te sume.</p>
   <p class="pronto">Muy pronto en Google Play</p>
 </section>
 
@@ -83,12 +77,5 @@ footer{color:var(--suave);font-size:13px;text-align:center;margin-top:28px}
 })();
 </script>
 <script data-goatcounter="https://alarma2.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>
-document.getElementById('bajar-apk').addEventListener('click',function(){
-  if(window.goatcounter&&window.goatcounter.count){
-    window.goatcounter.count({event:true,path:'descarga_apk',title:'Descarga de la APK'});
-  }
-});
-</script>
 </body>
 </html>
